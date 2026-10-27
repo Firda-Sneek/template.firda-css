@@ -1,2 +1,217 @@
 # template.firda-css
-Firda-huisstijl voor websites: classless CSS-laag op Pico CSS, gebaseerd op het Typst firda-template.
+
+CSS-huisstijl voor websites van Firda Sneek. Schrijf gewone semantische HTML zonder classes; met één of twee `<link>`-tags krijgt de pagina de Firda-huisstijl.
+Gebaseerd op het Typst-template `firda-template` v0.3.1 (`template.typ`, `docs/huisstijl.md`).
+
+Auteur: Sven Imholz · Licentie: MIT (zie [Licenties](#licenties))
+
+## Gebruik
+
+**Na clonen: `sh scripts/fonts.sh`.** De fontbestanden (`fonts/*.woff2`) staan niet in git. Het script downloadt Work Sans v2.010 en Libertinus Serif v7.051 van de officiële GitHub-bronnen (vaste versie, SHA-256 gecontroleerd) en maakt de Latin-subsets in `fonts/`. Vereist: `curl`, `python3` met fonttools en brotli (`pip install fonttools brotli`). Het script is idempotent; `FORCE=1 sh scripts/fonts.sh` maakt alles opnieuw.
+
+Kopieer daarna de mappen `vendor/`, `css/`, `fonts/`, `assets/` en eventueel `dist/` naar je site. Geen CDN nodig.
+
+**Variant 1: twee link-tags** (Pico en de Firda-laag apart; handig als je de Firda-laag wilt aanpassen)
+
+```html
+<link rel="stylesheet" href="vendor/pico/pico.classless.min.css">
+<link rel="stylesheet" href="css/firda.css">
+```
+
+**Variant 2: één gebundeld bestand**
+
+```html
+<link rel="stylesheet" href="dist/firda.min.css">
+```
+
+`dist/` en `css/` staan even diep, dus de fonts (`../fonts/`) werken in beide varianten. Bundel opnieuw na een wijziging: `sh scripts/build.sh` (lightningcss als die er is, anders `cat`). De build heeft de fonts niet nodig; ontbreken ze, dan geeft het script een waarschuwing.
+
+Minimale pagina:
+
+```html
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="dist/firda.min.css">
+  <title>Mijn pagina</title>
+</head>
+<body>
+  <header>
+    <a href="/"><img src="assets/firda-logo.svg" alt="Firda, naar de startpagina"></a>
+    <nav><ul><li><a href="/" aria-current="page">Start</a></li></ul></nav>
+  </header>
+  <main>
+    <h1>Titel</h1>
+    <p>Tekst.</p>
+  </main>
+  <footer><p>Firda Sneek</p></footer>
+</body>
+</html>
+```
+
+Zie [`demo/index.html`](demo/index.html) voor alle elementen.
+
+## Wat wordt gestyled
+
+| Element | Stijl (bron in het Typst-template) |
+|---|---|
+| `body > header` | Logo linksboven (eerste `<img>` of `<a><img></a>`) op een jade grijsgroene driehoek met schuine zijde van 60°, zoals `firda-logo-met-driehoek`. `<nav>` rechts; `aria-current` krijgt een gele onderstreping. |
+| `h1` | Titel: serif regular, zowat zwart (`title-size` 36pt). |
+| `h2` | Hoofdkop: serif regular, zowat zwart (`heading1-size` 24pt). Met `<main data-nummering>` een groot nummer in de accentkleur ervoor, zoals in Typst. |
+| `h3`–`h6` | Tussenkopjes: Work Sans semibold in leisteen groen (1,35× en 1,15× de tekst voor h3/h4). |
+| `hgroup > p` | Ondertitel: Work Sans light (`firda-subtitel`). |
+| `p`, lijsten, `dl` | Work Sans regular, zowat zwart; vierkante bolletjes in de accentkleur. |
+| `a` | Leisteen groen en altijd onderstreept. |
+| `mark` | Levendig geel met zowat zwart, Work Sans medium (zoals het gele balkje). |
+| `blockquote` | Quote: serif in leisteen groen met groot aanhalingsteken (`firda-quote`); `<footer><cite>` als bron. |
+| `aside` (in `main`) | Callout: kader met gekleurde rand links, zie data-attributen. |
+| `table` | Kopregel jade grijsgroen, `tbody th` (eerste kolom) jade 40% lichter, zebra jade 80% lichter, geen lijnen (`table.fill` in Typst). `<caption>` semibold in de accentkleur. Zet een brede tabel in een `<figure>`: dan scrolt hij horizontaal op smalle schermen. |
+| `figure`, `figcaption` | Bijschrift klein, met een jade lijn erboven. |
+| `code`, `pre`, `kbd` | Lichte jade achtergrond; codeblok met een leisteen groene rand links. Monospace: systeemfonts (de huisstijl heeft geen monospace). |
+| `details`, `summary` | Semibold in de accentkleur, jade lijn eronder, eigen pijltje. |
+| Formulieren | Pico-formulieren in Firda-kleuren; knoppen leisteen groen, hoekig (geen border-radius, zoals de vlakken in de huisstijl). |
+| `body > footer` | Jade lijn erboven, kleine tekst, en een leisteen groene driehoek rechtsonder (zoals de paginanummer-driehoek). |
+
+## Data-attributen (optioneel)
+
+| Attribuut | Effect |
+|---|---|
+| `<aside data-type="info">` | Label "Info", rand leisteen groen. |
+| `<aside data-type="tip">` | Label "Tip", rand morgendauw blauw, lichtblauwe achtergrond. |
+| `<aside data-type="waarschuwing">` | Label "Let op", rand levendig geel, lichtgele achtergrond. |
+| `<aside data-type="opdracht">` | Label "Opdracht", rand jade grijsgroen. |
+| `<aside data-type="docent">` | Label "Docent – alleen voor docenten", gele achtergrond (zoals `firda-docentblad`). |
+| `<aside data-type="…" data-label="Eigen tekst">` | Eigen label in plaats van het standaardlabel. |
+| `<p data-type="intro">` | Intro: Work Sans semibold, iets groter (`firda-intro`). |
+| `<p data-type="balkje">` | Geel balkje met een schuine zijde van 60° dat doorloopt tot de rechterrand (`firda-balkje`). Eén regel tekst. |
+| `<p data-type="getal"><strong>24</strong> leerlevels</p>` | Groot getal met bijschrift (`firda-getal`); meerdere naast elkaar. |
+| `<main data-nummering>` | Nummert de `h2`'s met grote cijfers in de accentkleur. |
+| `<html data-theme="light">` / `"dark"` | Forceert licht of donker (zoals bij Pico). |
+
+Elk callout-type heeft een tekstlabel; het type blijkt dus niet alleen uit de kleur. Schrijf het label niet nog eens zelf.
+
+## Huisstijl
+
+**Kleuren** (`template.typ`, regels 13–19; als custom properties `--firda-*` in `css/firda.css`):
+
+| Naam | Hex | Gebruik hier |
+|---|---|---|
+| Leisteen groen | `#3a5757` | Links, tussenkopjes, quotes, knoppen, focusring, driehoek rechtsonder |
+| Morgendauw blauw | `#95cdea` | Rand van tip; accent in donkere modus |
+| Levendig geel | `#ffcd00` | `mark`, balkje, actieve navigatie, rand van waarschuwing, focusring donker. Nooit als tekstkleur |
+| Kei grijs | `#7e9e9b` | Alleen randen/decoratie (2,9:1 op wit, te laag voor tekst) |
+| Jade grijsgroen | `#bccec2` | Logodriehoek, tabelkop, lijnen. Nooit als tekstkleur |
+| Zowat zwart | `#3c3c3c` | Lopende tekst, titel en hoofdkoppen |
+
+Afgeleid (niet in de huisstijl, wel nodig voor het web): lichtere tinten volgens `color.lighten` uit Typst (`#d7e2da`, `#f2f5f3`, `#dff0f9`, `#fff2bf`, `#ffeb99`), hovertint `#2c4545`, bijschrift `#555555`, invoerrand `#6b8a87` en de donkere modus.
+
+**Lettertypes**
+
+| Rol | Huisstijl | Hier | Waarom |
+|---|---|---|---|
+| Tekst, tussenkopjes | Work Sans | Work Sans, zelf gehost (OFL), fallback Segoe UI, system-ui, sans-serif | Vrij te gebruiken; dezelfde bestanden als het Typst-template (v2.010). |
+| Titel, hoofdkoppen, quotes, grote cijfers | Larken (regular) | Libertinus Serif, zelf gehost (OFL), fallback Constantia, Georgia, serif | Larken is commercieel (licentie per gebruiker) en mag niet in de repo. Libertinus Serif is ook de fallback in het Typst-template, dus web en PDF zien er hetzelfde uit. |
+
+Larken toevoegen met een eigen **webfont**licentie: host het bestand zelf en zet
+
+```css
+@font-face { font-family: "Larken"; font-weight: 400; src: url("/fonts/Larken-Regular.woff2") format("woff2"); }
+:root { --firda-font-kop: "Larken", var(--firda-font-kop-standaard); }
+```
+
+## Donkere modus
+
+Licht is de standaard. Met `prefers-color-scheme: dark` (of `data-theme="dark"`) wordt de achtergrond `#1b2626` (donkere leisteen), tekst `#f2f5f3`, accent morgendauw blauw, en het logo wit. Alle combinaties halen AA (tabel hieronder). Wil je alleen licht, zet dan `<html data-theme="light">`.
+
+## Toegankelijkheid
+
+- Contrast volgens WCAG 2.2 AA: 4,5:1 voor tekst, 3:1 voor UI-onderdelen en focus. Uitgerekend met `python3 scripts/contrast.py` (formule uit WCAG 2.2, relatieve luminantie); het script geeft exitcode 1 als een paar niet haalt.
+- Links zijn altijd onderstreept; de actieve navigatielink heeft een onderstreping; callouts hebben een tekstlabel. Informatie hangt dus nooit alleen aan kleur.
+- Zichtbare focus: ring van 3px (leisteen groen, in donker levendig geel) met 2px afstand op links, knoppen, velden en `summary`.
+- `prefers-reduced-motion: reduce` zet transities en animaties uit.
+- Decoratie (driehoeken, aanhalingsteken) is CSS-only en wordt niet voorgelezen.
+
+| Thema | Wat | Voorgrond | Achtergrond | Ratio | Eis | AA |
+|---|---|---|---|---|---|---|
+| licht | Lopende tekst, h1, h2 (zowat zwart op wit) | `#3c3c3c` | `#ffffff` | 11.03:1 | 4.5:1 | ja |
+| licht | Link, h3-h6, quote (leisteen groen op wit) | `#3a5757` | `#ffffff` | 7.83:1 | 4.5:1 | ja |
+| licht | Link hover | `#2c4545` | `#ffffff` | 10.27:1 | 4.5:1 | ja |
+| licht | Bijschrift, footer, placeholder | `#555555` | `#ffffff` | 7.46:1 | 4.5:1 | ja |
+| licht | Tabel: kopregel (jade grijsgroen) | `#3c3c3c` | `#bccec2` | 6.70:1 | 4.5:1 | ja |
+| licht | Tabel: eerste kolom (jade 40% lichter) | `#3c3c3c` | `#d7e2da` | 8.29:1 | 4.5:1 | ja |
+| licht | Tabel: zebra, code, callout (jade 80% lichter) | `#3c3c3c` | `#f2f5f3` | 10.05:1 | 4.5:1 | ja |
+| licht | Link/label op zebra/callout | `#3a5757` | `#f2f5f3` | 7.14:1 | 4.5:1 | ja |
+| licht | Tekst in tip (morgendauw 70% lichter) | `#3c3c3c` | `#dff0f9` | 9.44:1 | 4.5:1 | ja |
+| licht | Label in tip | `#3a5757` | `#dff0f9` | 6.70:1 | 4.5:1 | ja |
+| licht | Tekst in waarschuwing (geel 75% lichter) | `#3c3c3c` | `#fff2bf` | 9.83:1 | 4.5:1 | ja |
+| licht | Label in waarschuwing | `#3a5757` | `#fff2bf` | 6.98:1 | 4.5:1 | ja |
+| licht | Tekst in docent (geel 60% lichter) | `#3c3c3c` | `#ffeb99` | 9.24:1 | 4.5:1 | ja |
+| licht | Label in docent | `#3a5757` | `#ffeb99` | 6.56:1 | 4.5:1 | ja |
+| licht | mark en geel balkje (zowat zwart op levendig geel) | `#3c3c3c` | `#ffcd00` | 7.35:1 | 4.5:1 | ja |
+| licht | Knop (wit op leisteen groen) | `#ffffff` | `#3a5757` | 7.83:1 | 4.5:1 | ja |
+| licht | Knop hover | `#ffffff` | `#2c4545` | 10.27:1 | 4.5:1 | ja |
+| licht | Reset-knop, kbd (wit op zowat zwart) | `#ffffff` | `#3c3c3c` | 11.03:1 | 4.5:1 | ja |
+| licht | Rand invoerveld (UI) | `#6b8a87` | `#ffffff` | 3.74:1 | 3.0:1 | ja |
+| licht | Focusring (leisteen groen) | `#3a5757` | `#ffffff` | 7.83:1 | 3.0:1 | ja |
+| donker | Lopende tekst, h1, h2 | `#f2f5f3` | `#1b2626` | 14.15:1 | 4.5:1 | ja |
+| donker | Link, h3-h6, quote (morgendauw blauw) | `#95cdea` | `#1b2626` | 9.02:1 | 4.5:1 | ja |
+| donker | Link hover | `#c4e4f4` | `#1b2626` | 11.65:1 | 4.5:1 | ja |
+| donker | Bijschrift, footer, placeholder | `#c9d6d0` | `#1b2626` | 10.37:1 | 4.5:1 | ja |
+| donker | Tabel: kopregel (wit op leisteen groen) | `#ffffff` | `#3a5757` | 7.83:1 | 4.5:1 | ja |
+| donker | Tabel: eerste kolom | `#f2f5f3` | `#2a3b3b` | 10.70:1 | 4.5:1 | ja |
+| donker | Tabel: zebra | `#f2f5f3` | `#223030` | 12.48:1 | 4.5:1 | ja |
+| donker | Code, callout | `#f2f5f3` | `#243232` | 12.13:1 | 4.5:1 | ja |
+| donker | Label/link in callout | `#95cdea` | `#243232` | 7.73:1 | 4.5:1 | ja |
+| donker | Tekst in tip | `#f2f5f3` | `#1f3540` | 11.65:1 | 4.5:1 | ja |
+| donker | Label in tip | `#95cdea` | `#1f3540` | 7.43:1 | 4.5:1 | ja |
+| donker | Tekst in waarschuwing/docent | `#f2f5f3` | `#3a3320` | 11.43:1 | 4.5:1 | ja |
+| donker | Label in waarschuwing/docent | `#95cdea` | `#3a3320` | 7.29:1 | 4.5:1 | ja |
+| donker | mark en geel balkje | `#3c3c3c` | `#ffcd00` | 7.35:1 | 4.5:1 | ja |
+| donker | Knop (donker op morgendauw blauw) | `#1b2626` | `#95cdea` | 9.02:1 | 4.5:1 | ja |
+| donker | Reset-knop, kbd | `#1b2626` | `#f2f5f3` | 14.15:1 | 4.5:1 | ja |
+| donker | Tekst in invoerveld | `#f2f5f3` | `#1f2c2c` | 13.15:1 | 4.5:1 | ja |
+| donker | Rand invoerveld (kei grijs, UI) | `#7e9e9b` | `#1f2c2c` | 4.98:1 | 3.0:1 | ja |
+| donker | Focusring (levendig geel) | `#ffcd00` | `#1b2626` | 10.34:1 | 3.0:1 | ja |
+| ter info | Kei grijs op wit (niet voor tekst gebruikt) | `#7e9e9b` | `#ffffff` | 2.90:1 | – | n.v.t. |
+| ter info | Morgendauw blauw op wit (niet voor tekst gebruikt) | `#95cdea` | `#ffffff` | 1.72:1 | – | n.v.t. |
+| ter info | Levendig geel op wit (niet voor tekst gebruikt) | `#ffcd00` | `#ffffff` | 1.50:1 | – | n.v.t. |
+
+## Bestanden
+
+```
+css/firda.css                       Firda-laag (custom properties + semantische regels)
+vendor/pico/pico.classless.min.css  Pico CSS v2.1.1 classless, ongewijzigd (MIT)
+dist/firda.min.css                  Pico + Firda gebundeld (sh scripts/build.sh)
+fonts/                              Licenties en README; WOFF2 maken met scripts/fonts.sh
+assets/firda-logo.svg               Firda-logo (groen, RGB)
+demo/index.html                     Demo in puur semantische HTML
+scripts/build.sh                    Bundelen (lightningcss of cat)
+scripts/fonts.sh                    Fonts downloaden en subsetten (na clonen)
+scripts/contrast.py                 Contrasttabel
+scripts/screenshots.mjs             Screenshots (Playwright + Chrome/Chromium)
+screenshots/                        Niet in git; lokaal maken, zie hieronder
+```
+
+## Screenshots
+
+Screenshots staan niet in git. Maak ze lokaal (na `sh scripts/fonts.sh`) met Playwright en Chrome/Chromium:
+
+```sh
+npm install playwright-core            # of: playwright
+CHROME=/usr/bin/google-chrome node scripts/screenshots.mjs
+```
+
+Dat geeft `screenshots/demo-{licht,donker}-{breed,smal}.png` (1280px en 390px, hele pagina).
+
+## Pico-versie
+
+[Pico CSS](https://picocss.com) **v2.1.1** (npm `@picocss/pico`, `latest` op 27-10-2026), bestand `css/pico.classless.min.css`. Details en SHA-256: [`vendor/pico/README.md`](vendor/pico/README.md).
+
+## Licenties
+
+- Code in deze repo (`css/`, `scripts/`, `demo/`, `dist/` voor zover eigen code): **MIT**, © 2026 Sven Imholz. Zelfde licentie als firda-template (`license = "MIT"` in `typst.toml`).
+- Pico CSS: MIT, © 2019-2024 Pico (`vendor/pico/LICENSE.md`).
+- Work Sans en Libertinus Serif: SIL Open Font License 1.1 (`fonts/OFL-*.txt`).
+- Firda-logo: eigendom van Firda, niet onder MIT (`assets/README.md`).
