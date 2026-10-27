@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Demo – Firda-huisstijl voor websites</title>
+  <!-- Variant 1: twee link-tags (Pico classless + Firda-laag) -->
+  <link rel="stylesheet" href="../vendor/pico/pico.classless.min.css">
+  <link rel="stylesheet" href="../css/firda.css">
+  <!-- Variant 2: één gebundeld bestand
+  <link rel="stylesheet" href="../dist/firda.min.css"> -->
+</head>
+<body>
+  <header>
+    <a href="#"><img src="../assets/firda-logo.svg" alt="Firda, naar de startpagina" width="960" height="480"></a>
+    <nav aria-label="Hoofdmenu">
+      <ul>
+        <li><a href="#" aria-current="page">Lessen</a></li>
+        <li><a href="#opdracht">Opdrachten</a></li>
+        <li><a href="#planning">Planning</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main data-nummering>
+    <hgroup>
+      <h1>Webdevelopment in de praktijk</h1>
+      <p>Lesmateriaal Software Developer, leerlevel 2</p>
+    </hgroup>
+
+    <p data-type="intro">Deze pagina laat alle elementen van de Firda-huisstijl voor websites zien. Je schrijft gewone semantische HTML zonder classes; de stylesheet doet de rest.</p>
+
+    <p>Lopende tekst staat in Work Sans regular, altijd in zowat zwart. Een <a href="#">link</a> is onderstreept en leisteen groen. Je kunt tekst <strong>vet</strong> of <em>cursief</em> maken, een <mark>markering</mark> gebruiken, een sneltoets tonen met <kbd>Ctrl</kbd> + <kbd>S</kbd>, of een stukje code als <code>&lt;main&gt;</code> laten zien. Afkortingen zoals <abbr title="HyperText Markup Language">HTML</abbr> krijgen een stippellijn.</p>
+
+    <p data-type="balkje">Inleveren kan tot vrijdag 13 november</p>
+
+    <section>
+      <h2>Koppen en lijsten</h2>
+      <p>De titel (h1) en hoofdkoppen (h2) staan in een serif, zoals Larken in de huisstijl. Tussenkopjes (h3 en verder) staan in Work Sans semibold in leisteen groen.</p>
+
+      <h3>Tussenkopje (h3)</h3>
+      <p>Een ongenummerde lijst gebruikt vierkante bolletjes in de accentkleur:</p>
+      <ul>
+        <li>Semantische HTML schrijven</li>
+        <li>Een stylesheet koppelen
+          <ul>
+            <li>met twee link-tags</li>
+            <li>of met één gebundeld bestand</li>
+          </ul>
+        </li>
+        <li>Toegankelijkheid controleren</li>
+      </ul>
+
+      <h4>Kleiner tussenkopje (h4)</h4>
+      <ol>
+        <li>Maak een map <code>site/</code> aan.</li>
+        <li>Zet <code>index.html</code> erin.</li>
+        <li>Open de pagina in de browser.</li>
+      </ol>
+
+      <dl>
+        <dt>Leerlevel</dt>
+        <dd>Een blok van vijf weken met een eigen leerdoel.</dd>
+        <dt>Portfolio</dt>
+        <dd>Je verzameling bewijsstukken per leerlevel.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Quote en grote cijfers</h2>
+      <blockquote>
+        <p>Wat je zelf maakt, onthoud je het best</p>
+        <footer><cite>Sven Imholz</cite></footer>
+      </blockquote>
+
+      <p data-type="getal"><strong>24</strong> leerlevels</p>
+      <p data-type="getal"><strong>3</strong> leerfases</p>
+      <p data-type="getal"><strong>5</strong> weken per level</p>
+    </section>
+
+    <section>
+      <h2 id="planning">Tabel</h2>
+      <figure>
+        <table>
+          <caption>Voortgang projectopdracht (fictieve gegevens)</caption>
+          <thead>
+            <tr><th scope="col">Onderdeel</th><th scope="col">Status</th><th scope="col">Opmerking</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Projectplan</th><td>Goed</td><td>Duidelijk beschreven</td></tr>
+            <tr><th scope="row">Functioneel ontwerp</th><td>Voldoende</td><td>Wireframes toevoegen</td></tr>
+            <tr><th scope="row">Realisatie</th><td>Onvoldoende</td><td>Nog niet ingeleverd</td></tr>
+            <tr><th scope="row">Testplan</th><td>Voldoende</td><td>Testgevallen uitbreiden</td></tr>
+          </tbody>
+        </table>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Callouts</h2>
+      <aside>
+        <p>Een gewone <code>&lt;aside&gt;</code> zonder type is een neutraal kader.</p>
+      </aside>
+      <aside data-type="info">
+        <p>Het lokaal is op dinsdag open van 08:30 tot 16:30.</p>
+      </aside>
+      <aside data-type="tip">
+        <p>Gebruik de developer tools van je browser (<kbd>F12</kbd>) om de stijl van een element te bekijken.</p>
+      </aside>
+      <aside data-type="waarschuwing">
+        <p>Zet nooit wachtwoorden of API-keys in een publieke repository.</p>
+      </aside>
+      <aside data-type="opdracht" id="opdracht">
+        <p>Maak een pagina over je stageplek met minstens een kop, een lijst en een tabel.</p>
+        <ul>
+          <li>Gebruik geen classes.</li>
+          <li>Controleer je pagina met de W3C-validator.</li>
+        </ul>
+      </aside>
+      <aside data-type="docent">
+        <p>Bespreek de opdracht klassikaal voordat studenten beginnen. Reken op 20 minuten.</p>
+      </aside>
+      <aside data-type="tip" data-label="Handig om te weten">
+        <p>Met <code>data-label</code> geef je een callout een eigen label.</p>
+      </aside>
+    </section>
+
+    <section>
+      <h2>Code</h2>
+      <p>Een codeblok gebruikt <code>&lt;pre&gt;&lt;code&gt;</code>:</p>
+<pre><code>&lt;link rel="stylesheet" href="vendor/pico/pico.classless.min.css"&gt;
+&lt;link rel="stylesheet" href="css/firda.css"&gt;
+
+&lt;main&gt;
+  &lt;h1&gt;Mijn pagina&lt;/h1&gt;
+  &lt;p&gt;Geen classes nodig.&lt;/p&gt;
+&lt;/main&gt;</code></pre>
+    </section>
+
+    <section>
+      <h2>Figuur</h2>
+      <figure>
+        <svg viewBox="0 0 600 240" role="img" aria-labelledby="fig-titel">
+          <title id="fig-titel">Voorbeeldillustratie met vlakken in de huisstijlkleuren</title>
+          <rect width="600" height="240" fill="#f2f5f3"/>
+          <polygon points="0,0 380,0 241.4,240 0,240" fill="#bccec2"/>
+          <polygon points="420,0 600,0 600,240 281.4,240" fill="#3a5757"/>
+          <line x1="470" y1="200" x2="530" y2="96" stroke="#ffcd00" stroke-width="6"/>
+        </svg>
+        <figcaption>Figuur 1: vlakken en een diagonale lijn onder 60°, zoals in de huisstijl.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Details</h2>
+      <details>
+        <summary>Hoe werkt de beoordeling?</summary>
+        <p>Je levert je werk in via het portfolio. De docent beoordeelt met de rubric die bij het leerlevel hoort.</p>
+      </details>
+      <details open>
+        <summary>Wat als ik ziek ben?</summary>
+        <p>Meld je af bij je mentor en spreek een nieuwe inleverdatum af.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2 id="contact">Formulier</h2>
+      <form>
+        <label>Naam
+          <input type="text" name="naam" placeholder="Bijvoorbeeld: Alex de Vries" autocomplete="off">
+        </label>
+        <label>E-mailadres
+          <input type="email" name="email" placeholder="alex@example.com" autocomplete="off">
+        </label>
+        <label>Klas
+          <select name="klas">
+            <option>SD2A</option>
+            <option>SD2B</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Onderwerp</legend>
+          <label><input type="radio" name="onderwerp" checked> Vraag over een opdracht</label>
+          <label><input type="radio" name="onderwerp"> Planning</label>
+        </fieldset>
+        <label>Bericht
+          <textarea name="bericht" rows="3"></textarea>
+        </label>
+        <label><input type="checkbox" name="kopie"> Stuur mij een kopie</label>
+        <button type="submit">Versturen</button>
+        <input type="reset" value="Wissen">
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>Firda Sneek · Software Developer · Docent: Sven Imholz</p>
+    <p><small>Demo met fictieve inhoud. Huisstijl: <a href="https://github.com/Firda-Sneek/firda-template">firda-template</a>.</small></p>
+  </footer>
+</body>
+</html>
