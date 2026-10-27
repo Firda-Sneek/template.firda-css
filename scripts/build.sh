@@ -1,12 +1,12 @@
 #!/bin/sh
-# Bundelt Pico (classless) en de Firda-laag tot dist/firda.min.css.
+# Bundelt de basis-CSS (css/basis.css) en de Firda-laag (css/firda.css) tot dist/firda.min.css.
 # Met lightningcss (als die er is) wordt het geminificeerd; anders gewoon cat.
 # Gebruik: sh scripts/build.sh      Auteur: Sven Imholz
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p dist
 tmp="dist/.firda.bundle.css"
-cat vendor/pico/pico.classless.min.css > "$tmp"
+cat css/basis.css > "$tmp"
 printf '\n' >> "$tmp"
 cat css/firda.css >> "$tmp"
 
@@ -28,7 +28,7 @@ else
 fi
 rm -f "$tmp"
 # Licentiekoppen terugzetten (minificeren haalt /*! ... */ weg)
-kop="/*! template.firda-css (MIT, Sven Imholz) | bevat Pico CSS v2.1.1 classless (MIT, https://picocss.com) | fonts: Work Sans, Libertinus Serif (SIL OFL 1.1) */"
+kop="/*! template.firda-css (MIT, Sven Imholz) | bevat Firda basis-CSS, afgeleid van Pico CSS v2.1.1 (MIT, (c) Pico, zie LICENSES/pico-MIT.txt) | fonts: Work Sans, Libertinus Serif (SIL OFL 1.1) */"
 { printf '@charset "UTF-8";\n%s\n' "$kop"; cat dist/firda.min.css; } > "$tmp" && mv "$tmp" dist/firda.min.css
 # fonts staan in ../fonts/, net als vanuit css/: de url()'s kloppen voor beide.
 wc -c dist/firda.min.css

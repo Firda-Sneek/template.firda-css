@@ -22,6 +22,6 @@ SOFTWARE.
 
 ---
 Uitzonderingen (eigen licenties):
-- vendor/pico/: Pico CSS v2.1.1, MIT, zie vendor/pico/LICENSE.md
+- css/basis.css: afgeleid van Pico CSS v2.1.1, MIT, (c) 2019-2024 Pico, zie LICENSES/pico-MIT.txt
 - fonts/: Work Sans en Libertinus Serif, SIL Open Font License 1.1, zie fonts/OFL-*.txt
 - assets/firda-logo.svg: logo en merk van Firda; valt niet onder de MIT-licentie, zie assets/README.md

@@ -9,16 +9,16 @@ Auteur: Sven Imholz · Licentie: MIT (zie [Licenties](#licenties))
 
 **Na clonen: `sh scripts/fonts.sh`.** De fontbestanden (`fonts/*.woff2`) staan niet in git. Het script downloadt Work Sans v2.010 en Libertinus Serif v7.051 van de officiële GitHub-bronnen (vaste versie, SHA-256 gecontroleerd) en maakt de Latin-subsets in `fonts/`. Vereist: `curl`, `python3` met fonttools en brotli (`pip install fonttools brotli`). Het script is idempotent; `FORCE=1 sh scripts/fonts.sh` maakt alles opnieuw.
 
-Kopieer daarna de mappen `vendor/`, `css/`, `fonts/`, `assets/` en eventueel `dist/` naar je site. Geen CDN nodig.
+Kopieer daarna de mappen `css/`, `fonts/`, `assets/` en eventueel `dist/` naar je site. Geen CDN en geen `vendor/` nodig: alle CSS staat in deze repo.
 
-**Variant 1: twee link-tags** (Pico en de Firda-laag apart; handig als je de Firda-laag wilt aanpassen)
+**Variant 1: twee link-tags** (basis-CSS en Firda-laag apart; handig als je de Firda-laag wilt aanpassen)
 
 ```html
-<link rel="stylesheet" href="vendor/pico/pico.classless.min.css">
+<link rel="stylesheet" href="css/basis.css">
 <link rel="stylesheet" href="css/firda.css">
 ```
 
-**Variant 2: één gebundeld bestand**
+**Variant 2: één gebundeld bestand** (`css/basis.css` + `css/firda.css`, geminificeerd)
 
 ```html
 <link rel="stylesheet" href="dist/firda.min.css">
@@ -71,7 +71,7 @@ Zie [`demo/index.html`](demo/index.html) voor alle elementen.
 | `figure`, `figcaption` | Bijschrift klein, met een jade lijn erboven. |
 | `code`, `pre`, `kbd` | Lichte jade achtergrond; codeblok met een leisteen groene rand links. Monospace: systeemfonts (de huisstijl heeft geen monospace). |
 | `details`, `summary` | Semibold in de accentkleur, jade lijn eronder, eigen pijltje. |
-| Formulieren | Pico-formulieren in Firda-kleuren; knoppen leisteen groen, hoekig (geen border-radius, zoals de vlakken in de huisstijl). |
+| Formulieren | Formulieren uit de basis-CSS in Firda-kleuren; knoppen leisteen groen, hoekig (geen border-radius, zoals de vlakken in de huisstijl). |
 | `body > footer` | Jade lijn erboven, kleine tekst, en een leisteen groene driehoek rechtsonder (zoals de paginanummer-driehoek). |
 
 ## Data-attributen (optioneel)
@@ -88,7 +88,7 @@ Zie [`demo/index.html`](demo/index.html) voor alle elementen.
 | `<p data-type="balkje">` | Geel balkje met een schuine zijde van 60° dat doorloopt tot de rechterrand (`firda-balkje`). Eén regel tekst. |
 | `<p data-type="getal"><strong>24</strong> leerlevels</p>` | Groot getal met bijschrift (`firda-getal`); meerdere naast elkaar. |
 | `<main data-nummering>` | Nummert de `h2`'s met grote cijfers in de accentkleur. |
-| `<html data-theme="light">` / `"dark"` | Forceert licht of donker (zoals bij Pico). |
+| `<html data-theme="light">` / `"dark"` | Forceert licht of donker. |
 
 Elk callout-type heeft een tekstlabel; het type blijkt dus niet alleen uit de kleur. Schrijf het label niet nog eens zelf.
 
@@ -181,9 +181,10 @@ Licht is de standaard. Met `prefers-color-scheme: dark` (of `data-theme="dark"`)
 ## Bestanden
 
 ```
+css/basis.css                       Firda basis-CSS, afgeleid van Pico CSS v2.1.1 classless (MIT)
 css/firda.css                       Firda-laag (custom properties + semantische regels)
-vendor/pico/pico.classless.min.css  Pico CSS v2.1.1 classless, ongewijzigd (MIT)
-dist/firda.min.css                  Pico + Firda gebundeld (sh scripts/build.sh)
+dist/firda.min.css                  basis.css + firda.css gebundeld (sh scripts/build.sh)
+LICENSES/pico-MIT.txt               Originele MIT-licentie van Pico CSS
 fonts/                              Licenties en README; WOFF2 maken met scripts/fonts.sh
 assets/firda-logo.svg               Firda-logo (groen, RGB)
 demo/index.html                     Demo in puur semantische HTML
@@ -205,13 +206,50 @@ CHROME=/usr/bin/google-chrome node scripts/screenshots.mjs
 
 Dat geeft `screenshots/demo-{licht,donker}-{breed,smal}.png` (1280px en 390px, hele pagina).
 
-## Pico-versie
+## Herkomst en onderhoud
 
-[Pico CSS](https://picocss.com) **v2.1.1** (npm `@picocss/pico`, `latest` op 27-10-2026), bestand `css/pico.classless.min.css`. Details en SHA-256: [`vendor/pico/README.md`](vendor/pico/README.md).
+`css/basis.css` is afgeleid van **Pico CSS v2.1.1** (`css/pico.classless.css`, de niet-geminificeerde classless-versie uit tag `v2.1.1` van https://github.com/picocss/pico). Pico is sinds 4 oktober 2026 gearchiveerd en wordt niet meer onderhouden (https://picocss.com/docs/maintenance); v2.1.1 is de laatste versie. Daarom staat de code sinds 27-10-2026 in eigen beheer.
+
+**Bron**
+
+| Bestand | SHA-256 |
+|---|---|
+| `pico.classless.css` (bron van `css/basis.css`, 79.697 bytes, 2.458 regels) | `76994d55389adc669e0d975a31e33041e81fde36d7d56ad912f3731b222cbdfb` |
+| `pico.classless.min.css` (tot nu toe in `vendor/pico/`) | `61207a40ffc02a42d1e50143651c121beab70ed413c934c1ff84fa263ba436b0` |
+| `LICENSE.md` (= `LICENSES/pico-MIT.txt`) | `afaff063e044233f917b7807dccab022f09dca474f92b642846bee4850655bbf` |
+
+De tag en het npm-pakket `@picocss/pico@2.1.1` zijn identiek; de geminificeerde versie is gelijk aan het bestand dat eerder in `vendor/pico/` stond.
+
+**Opgeschoond** (79.697 → 63.734 bytes, 2.458 → 2.023 regels, inclusief de nieuwe kop):
+
+1. Tooltip (`[data-tooltip]`, de bijbehorende keyframes en `--pico-tooltip-*`): verwijderd, hoort niet bij de huisstijl.
+2. 230 declaraties die `css/firda.css` altijd overschrijft (zelfde eigenschap, selector minstens zo breed en specifiek, zelfde of bredere media query; niet in `@media print`):
+   - `:root`: lettertype, regelhoogte, fontgrootte (ook de vijf breakpoints), `border-radius`, `outline-width`, `spacing`, `typography-spacing-vertical`, `icon-chevron`;
+   - thema's: de kleurvariabelen die `firda.css` per thema zet (licht 59, donker via media query 60, `[data-theme=dark]` 45 van de 97);
+   - koppen: `font-weight`, `font-family`, fontgrootte, regelhoogte en `typography-spacing-top` per kop; `hgroup`;
+   - elementregels: `body > header/main/footer` (max-width), `b`/`strong`, `ul li`, `mark`, `blockquote` en de `footer` erin, focus van links, `th`/`td`/`tfoot`, `img`, `pre`/`code`/`kbd`/`samp`, `figure`/`figcaption`, `hr`, `label`/`legend`, `details`/`summary`.
+3. Lege regels en lege `@media`-blokken die daardoor overbleven.
+
+Bewust gehouden: alles wat semantische HTML kan raken, ook als de demo het niet gebruikt (`aria-busy`, `dialog`, `progress`, alle `input`-typen, `role="group"`/`"search"`, `article` als kaart, `nav`, RTL, vendor-prefixen).
+
+**Controle**
+
+- Computed style van elk element en pseudo-element (demo en een testpagina met alle elementen; licht/donker, `data-theme`, zes breedtes, focus en hover): gelijk aan de ongewijzigde Pico, behalve de tooltip en de verwijderde `--pico-tooltip-*`-variabelen.
+- Screenshots (licht/donker × 390/1280 px): pixel voor pixel gelijk aan die met de oude `vendor/`-versie. Het enige verschil is de eerste regel van het codevoorbeeld in de demo, waar nu `css/basis.css` staat.
+
+**Onderhoud**
+
+Wijzigingen aan de basis doe je in `css/basis.css` zelf; er is geen upstream meer om bij te werken. Houd de kop van het bestand en `LICENSES/pico-MIT.txt` intact (MIT-voorwaarde). De naam en het logo van Pico vallen niet onder de MIT-licentie; daarom heet het hier "Firda basis-CSS". Draai na elke wijziging `sh scripts/build.sh` en vergelijk de screenshots.
+
+## Openstaande punten
+
+- De variabelen heten nog `--pico-*`. Later kan dat `--firda-basis-*` worden (in `css/basis.css` en `css/firda.css` tegelijk).
+- In shadow DOM (`:host`) zet alleen `basis.css` de waarden; `firda.css` heeft geen `:host`-regels. Daar zie je dus niet overal de Firda-waarden.
+- `lightningcss` staat niet in de repo; zonder lightningcss bundelt `build.sh` met `cat` (niet geminificeerd).
 
 ## Licenties
 
 - Code in deze repo (`css/`, `scripts/`, `demo/`, `dist/` voor zover eigen code): **MIT**, © 2026 Sven Imholz. Zelfde licentie als firda-template (`license = "MIT"` in `typst.toml`).
-- Pico CSS: MIT, © 2019-2024 Pico (`vendor/pico/LICENSE.md`).
+- `css/basis.css`: afgeleid van Pico CSS v2.1.1, MIT, © 2019-2024 Pico. De originele licentietekst staat in [`LICENSES/pico-MIT.txt`](LICENSES/pico-MIT.txt).
 - Work Sans en Libertinus Serif: SIL Open Font License 1.1 (`fonts/OFL-*.txt`).
 - Firda-logo: eigendom van Firda, niet onder MIT (`assets/README.md`).
