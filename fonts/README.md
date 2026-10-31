@@ -10,14 +10,14 @@ Zelf gehost als WOFF2, gesubset op Latijn (Basic Latin, Latin-1, Latin Extended-
 Alleen de Work Sans-gewichten die de huisstijl toestaat (geen Thin, Extra light, Extra bold, Black).
 **Larken** (koppen in de huisstijl) is commercieel en staat hier niet; zie de README voor hoe je hem toevoegt met een eigen webfontlicentie.
 
-**Na clonen: `sh scripts/fonts.sh`.** De `.woff2`-bestanden staan niet in git (binair). Het script:
+**Na clonen: `python scripts/fonts.py`** (Windows, macOS en Linux). De `.woff2`-bestanden staan niet in git (binair). Het script:
 
 - downloadt Work Sans v2.010 (TTF's uit de repo, commit `6634e7b`, = tag v2.010) en de release-zip van Libertinus v7.051 (OTF);
 - controleert de SHA-256 van elke download;
-- maakt met fonttools (`pyftsubset`) dezelfde Latin-subsets met dezelfde bestandsnamen;
-- slaat bestaande bestanden over (idempotent); `FORCE=1` maakt alles opnieuw.
+- maakt met fonttools (`fontTools.subset`) dezelfde Latin-subsets met dezelfde bestandsnamen;
+- slaat bestaande bestanden over (idempotent); `--force` (of `FORCE=1`) maakt alles opnieuw.
 
-Vereist: `curl`, `sha256sum` of `shasum`, `python3` met fonttools en brotli (`pip install fonttools brotli`). Ontbreekt er iets, dan stopt het script met een foutmelding.
+Vereist: Python 3 met fonttools en brotli (`python -m pip install fonttools brotli`). Ontbreekt er iets, dan stopt het script met een foutmelding.
 
 Subset-instelling (gelijk aan het script):
 

@@ -33,5 +33,5 @@ kop="/*! template.firda-css (MIT, Sven Imholz) | bevat Firda basis-CSS, afgeleid
 # fonts staan in ../fonts/, net als vanuit css/: de url()'s kloppen voor beide.
 wc -c dist/firda.min.css
 if ! ls fonts/*.woff2 >/dev/null 2>&1; then
-  echo "Let op: fonts/*.woff2 ontbreken. De bundel is gemaakt, maar draai sh scripts/fonts.sh voor de lettertypes." >&2
+  echo "Let op: fonts/*.woff2 ontbreken. De bundel is gemaakt, maar draai python scripts/fonts.py voor de lettertypes." >&2
 fi

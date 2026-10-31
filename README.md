@@ -7,7 +7,7 @@ Auteur: Sven Imholz · Licentie: MIT (zie [Licenties](#licenties))
 
 ## Gebruik
 
-**Na clonen: `sh scripts/fonts.sh`.** De fontbestanden (`fonts/*.woff2`) staan niet in git. Het script downloadt Work Sans v2.010 en Libertinus Serif v7.051 van de officiële GitHub-bronnen (vaste versie, SHA-256 gecontroleerd) en maakt de Latin-subsets in `fonts/`. Vereist: `curl`, `python3` met fonttools en brotli (`pip install fonttools brotli`). Het script is idempotent; `FORCE=1 sh scripts/fonts.sh` maakt alles opnieuw.
+**Na clonen: `python scripts/fonts.py`.** De fontbestanden (`fonts/*.woff2`) staan niet in git. Het script downloadt Work Sans v2.010 en Libertinus Serif v7.051 van de officiële GitHub-bronnen (vaste versie, SHA-256 gecontroleerd) en maakt de Latin-subsets in `fonts/`. Werkt op Windows, macOS en Linux (geen sh of curl nodig). Vereist: Python 3 met fonttools en brotli (`python -m pip install fonttools brotli`). Het script is idempotent; `python scripts/fonts.py --force` maakt alles opnieuw.
 
 Kopieer daarna de mappen `css/`, `fonts/`, `assets/` en eventueel `dist/` naar je site. Geen CDN en geen `vendor/` nodig: alle CSS staat in deze repo.
 
@@ -186,11 +186,11 @@ css/basis.css                       Firda basis-CSS, afgeleid van Pico CSS v2.1.
 css/firda.css                       Firda-laag (custom properties + semantische regels)
 dist/firda.min.css                  basis.css + firda.css gebundeld (sh scripts/build.sh)
 LICENSES/pico-MIT.txt               Originele MIT-licentie van Pico CSS
-fonts/                              Licenties en README; WOFF2 maken met scripts/fonts.sh
+fonts/                              Licenties en README; WOFF2 maken met scripts/fonts.py
 assets/firda-logo.svg               Firda-logo (groen, RGB)
 demo/index.html                     Demo in puur semantische HTML
 scripts/build.sh                    Bundelen (lightningcss of cat)
-scripts/fonts.sh                    Fonts downloaden en subsetten (na clonen)
+scripts/fonts.py                    Fonts downloaden en subsetten (na clonen)
 scripts/contrast.py                 Contrasttabel
 scripts/screenshots.mjs             Screenshots (Playwright + Chrome/Chromium)
 screenshots/                        Niet in git; lokaal maken, zie hieronder
@@ -198,7 +198,7 @@ screenshots/                        Niet in git; lokaal maken, zie hieronder
 
 ## Screenshots
 
-Screenshots staan niet in git. Maak ze lokaal (na `sh scripts/fonts.sh`) met Playwright en Chrome/Chromium:
+Screenshots staan niet in git. Maak ze lokaal (na `python scripts/fonts.py`) met Playwright en Chrome/Chromium:
 
 ```sh
 npm install playwright-core            # of: playwright
