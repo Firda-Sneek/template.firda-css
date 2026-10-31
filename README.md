@@ -60,6 +60,7 @@ Zie [`demo/index.html`](demo/index.html) voor alle elementen.
 | `body > header` | Logo linksboven (eerste `<img>` of `<a><img></a>`) op een jade grijsgroene driehoek met schuine zijde van 60°, zoals `firda-logo-met-driehoek`. `<nav>` rechts; `aria-current` krijgt een gele onderstreping. |
 | `h1` | Titel: serif regular, zowat zwart (`title-size` 36pt). |
 | `h2` | Hoofdkop: serif regular, zowat zwart (`heading1-size` 24pt). Met `<main data-nummering>` een groot nummer in de accentkleur ervoor, zoals in Typst. |
+| `.firda-nr` in `h2`–`h6` | Kopnummer (zoals Typst): `<h2><span class="firda-nr">1</span>Doel</h2>`, `<h3><span class="firda-nr">1.1</span>…</h3>`. Hangt op een breed scherm in de linkermarge, rechts uitgelijnd tegen de tekstkolom; de koptekst lijnt uit met de lopende tekst. `h2`: groot nummer in de accentkleur; `h3`–`h6`: kleur en font van de kop. Op een smal scherm staat het nummer voor de kop. Gebruik dit óf `data-nummering`, niet allebei. |
 | `h3`–`h6` | Tussenkopjes: Work Sans semibold in leisteen groen (1,35× en 1,15× de tekst voor h3/h4). |
 | `hgroup > p` | Ondertitel: Work Sans light (`firda-subtitel`). |
 | `p`, lijsten, `dl` | Work Sans regular, zowat zwart; vierkante bolletjes in de accentkleur. |

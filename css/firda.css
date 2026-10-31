@@ -557,6 +557,34 @@ main[data-nummering] h2::before {
   color: var(--firda-accent);
 }
 
+/* Koppen met een eigen nummer (zoals Typst): <h2><span class="firda-nr">1</span>Doel</h2>,
+   <h3><span class="firda-nr">1.1</span>...</h3>. Op een breed scherm hangt het nummer in de
+   linkermarge, rechts uitgelijnd tegen de tekstkolom; de koptekst lijnt uit met de lopende
+   tekst. h2: groot nummer in de accentkleur; h3-h6: kleur en font van de kop.
+   Smal scherm (geen ruimte in de marge): het nummer staat gewoon voor de kop. */
+:is(h2, h3, h4, h5, h6) > .firda-nr {
+  margin-right: 0.4em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+h2 > .firda-nr {
+  font-size: 1.6em;
+  line-height: 1;
+  color: var(--firda-accent);
+}
+@media (min-width: 64rem) {
+  :is(h2, h3, h4, h5, h6) > .firda-nr {
+    /* Breedte 0 en uitlijning rechts: het nummer steekt links de marge in en
+       blijft op de basislijn van de kop. */
+    display: inline-flex;
+    justify-content: flex-end;
+    width: 0;
+    margin-right: 0;
+    position: relative;
+    left: -0.4em;
+  }
+}
+
 /* ==========================================================================
    10. Tabellen: kopregel jade grijsgroen, eerste kolom (th) lichter, zebra
    (template.typ, regels 248-255)
