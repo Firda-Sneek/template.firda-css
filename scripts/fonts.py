@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["fonttools", "brotli", "certifi"]
+# ///
 """Downloadt Work Sans v2.010 en Libertinus Serif v7.051 van de officiële
 GitHub-bronnen, controleert SHA-256 en maakt Latin-subsets als WOFF2 in fonts/.
 

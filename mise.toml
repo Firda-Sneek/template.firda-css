@@ -1,0 +1,15 @@
+[tools]
+python = "3.12"
+uv = "latest"
+
+[tasks.build]
+description = "Bundel css/ tot dist/firda.min.css"
+run = "python scripts/build.py"
+
+[tasks.fonts]
+description = "Download en subset de fonts naar fonts/"
+run = "uv run --script scripts/fonts.py"
+
+[tasks.contrast]
+description = "Contrasttabel (WCAG 2.2 AA)"
+run = "python scripts/contrast.py"

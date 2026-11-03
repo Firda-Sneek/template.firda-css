@@ -7,7 +7,7 @@ Auteur: Sven Imholz · Licentie: MIT (zie [Licenties](#licenties))
 
 ## Gebruik
 
-**Na clonen: `python scripts/fonts.py`.** De fontbestanden (`fonts/*.woff2`) staan niet in git. Het script downloadt Work Sans v2.010 en Libertinus Serif v7.051 van de officiële GitHub-bronnen (vaste versie, SHA-256 gecontroleerd) en maakt de Latin-subsets in `fonts/`. Werkt op Windows, macOS en Linux (geen sh of curl nodig). Vereist: Python 3 met fonttools en brotli (`python -m pip install fonttools brotli`). Het script is idempotent; `python scripts/fonts.py --force` maakt alles opnieuw.
+**Na clonen: `python scripts/fonts.py`.** De fontbestanden (`fonts/*.woff2`) staan niet in git. Het script downloadt Work Sans v2.010 en Libertinus Serif v7.051 van de officiële GitHub-bronnen (vaste versie, SHA-256 gecontroleerd) en maakt de Latin-subsets in `fonts/`. Werkt op Windows, macOS en Linux (geen sh of curl nodig). Python en uv worden via mise geïnstalleerd (`mise install`); `mise run fonts` draait het script met `uv run --script`, dat fonttools en brotli zelf ophaalt (zonder mise: Python 3 met `python -m pip install fonttools brotli`). Het script is idempotent; `python scripts/fonts.py --force` maakt alles opnieuw.
 
 Kopieer daarna de mappen `css/`, `fonts/`, `assets/` en eventueel `dist/` naar je site. Geen CDN en geen `vendor/` nodig: alle CSS staat in deze repo.
 
@@ -24,7 +24,7 @@ Kopieer daarna de mappen `css/`, `fonts/`, `assets/` en eventueel `dist/` naar j
 <link rel="stylesheet" href="dist/firda.min.css">
 ```
 
-`dist/` en `css/` staan even diep, dus de fonts (`../fonts/`) werken in beide varianten. Bundel opnieuw na een wijziging: `sh scripts/build.sh` (lightningcss als die er is, anders `cat`). De build heeft de fonts niet nodig; ontbreken ze, dan geeft het script een waarschuwing.
+`dist/` en `css/` staan even diep, dus de fonts (`../fonts/`) werken in beide varianten. Bundel opnieuw na een wijziging: `mise run build` of `python scripts/build.py` (lightningcss als die er is, anders gewoon samengevoegd). Het script gebruikt alleen de standaardbibliotheek. De build heeft de fonts niet nodig; ontbreken ze, dan geeft het script een waarschuwing.
 
 Minimale pagina:
 
@@ -184,12 +184,13 @@ Licht is de standaard. Met `prefers-color-scheme: dark` (of `data-theme="dark"`)
 ```
 css/basis.css                       Firda basis-CSS, afgeleid van Pico CSS v2.1.1 classless (MIT)
 css/firda.css                       Firda-laag (custom properties + semantische regels)
-dist/firda.min.css                  basis.css + firda.css gebundeld (sh scripts/build.sh)
+dist/firda.min.css                  basis.css + firda.css gebundeld (mise run build)
 LICENSES/pico-MIT.txt               Originele MIT-licentie van Pico CSS
 fonts/                              Licenties en README; WOFF2 maken met scripts/fonts.py
 assets/firda-logo.svg               Firda-logo (groen, RGB)
 demo/index.html                     Demo in puur semantische HTML
-scripts/build.sh                    Bundelen (lightningcss of cat)
+scripts/build.py                    Bundelen (lightningcss of samenvoegen)
+mise.toml                           mise: Python en uv, tasks build, fonts, contrast
 scripts/fonts.py                    Fonts downloaden en subsetten (na clonen)
 scripts/contrast.py                 Contrasttabel
 scripts/screenshots.mjs             Screenshots (Playwright + Chrome/Chromium)
@@ -240,13 +241,14 @@ Bewust gehouden: alles wat semantische HTML kan raken, ook als de demo het niet 
 
 **Onderhoud**
 
-Wijzigingen aan de basis doe je in `css/basis.css` zelf; er is geen upstream meer om bij te werken. Houd de kop van het bestand en `LICENSES/pico-MIT.txt` intact (MIT-voorwaarde). De naam en het logo van Pico vallen niet onder de MIT-licentie; daarom heet het hier "Firda basis-CSS". Draai na elke wijziging `sh scripts/build.sh` en vergelijk de screenshots.
+Wijzigingen aan de basis doe je in `css/basis.css` zelf; er is geen upstream meer om bij te werken. Houd de kop van het bestand en `LICENSES/pico-MIT.txt` intact (MIT-voorwaarde). De naam en het logo van Pico vallen niet onder de MIT-licentie; daarom heet het hier "Firda basis-CSS". Draai na elke wijziging `mise run build` en vergelijk de screenshots.
 
 ## Openstaande punten
 
 - De variabelen heten nog `--pico-*`. Later kan dat `--firda-basis-*` worden (in `css/basis.css` en `css/firda.css` tegelijk).
 - In shadow DOM (`:host`) zet alleen `basis.css` de waarden; `firda.css` heeft geen `:host`-regels. Daar zie je dus niet overal de Firda-waarden.
-- `lightningcss` staat niet in de repo; zonder lightningcss bundelt `build.sh` met `cat` (niet geminificeerd).
+- `lightningcss` staat niet in de repo; zonder lightningcss bundelt `scripts/build.py` de bestanden alleen samen (niet geminificeerd).
+- `scripts/screenshots.mjs` is nog een Node-script: eventueel omzetten naar Python (Playwright for Python).
 
 ## Licenties
 
