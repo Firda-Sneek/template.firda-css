@@ -1,7 +1,7 @@
 # template.firda-css
 
 CSS-huisstijl voor websites van Firda Sneek. Schrijf gewone semantische HTML zonder classes; met één of twee `<link>`-tags krijgt de pagina de Firda-huisstijl.
-Gebaseerd op het Typst-template `firda-template` v0.3.1 (`template.typ`, `docs/huisstijl.md`).
+Gebaseerd op het Typst-template `firda-template` v0.3.1 uit de bronrepository [template.firda-typst](https://github.com/Firda-Sneek/template.firda-typst) (`template.typ`, `docs/huisstijl.md`).
 
 Auteur: Sven Imholz · Licentie: MIT (zie [Licenties](#licenties))
 
