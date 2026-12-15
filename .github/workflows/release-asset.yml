@@ -28,8 +28,9 @@ jobs:
   asset:
     name: Asset bouwen
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write # gh release upload; alleen gebruikt bij release en workflow_dispatch
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      versie: ${{ steps.versie.outputs.versie }}
     steps:
       - name: Tag bepalen
         id: tag
@@ -44,7 +45,6 @@ jobs:
             *) tag="" ;;
           esac
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "uploaden=$([ -n "$tag" ] && echo ja || echo nee)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -120,19 +120,8 @@ jobs:
           tar tzvf "uit/$naam.tar.gz"
           cat "uit/$naam.tar.gz.sha256"
 
-      - name: Asset aan de release hangen
-        if: steps.tag.outputs.uploaden == 'ja'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.tag.outputs.tag }}
-          VERSIE: ${{ steps.versie.outputs.versie }}
-        run: |
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null
-          gh release upload "$TAG" "uit/firda-template-css-$VERSIE.tar.gz" "uit/firda-template-css-$VERSIE.tar.gz.sha256" \
-            --repo "$GITHUB_REPOSITORY" --clobber
-
-      - name: Asset bewaren (alleen controle)
-        if: steps.tag.outputs.uploaden != 'ja'
+      # Altijd als run-artefact bewaren; de job 'upload' hangt het aan de release.
+      - name: Asset bewaren
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: firda-template-css-${{ steps.versie.outputs.versie }}
@@ -140,3 +129,38 @@ jobs:
             uit/*.tar.gz
             uit/*.sha256
           if-no-files-found: error
+
+  # Alleen deze job heeft schrijfrechten, en alleen bij een release of workflow_dispatch.
+  upload:
+    name: Asset aan de release hangen
+    needs: asset
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Asset ophalen
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: firda-template-css-${{ needs.asset.outputs.versie }}
+          path: uit
+
+      - name: SHA-256 controleren
+        env:
+          VERSIE: ${{ needs.asset.outputs.versie }}
+        working-directory: uit
+        run: |
+          ls -la
+          sha256sum -c "firda-template-css-$VERSIE.tar.gz.sha256"
+
+      - name: Asset aan de release hangen
+        working-directory: uit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.asset.outputs.tag }}
+          VERSIE: ${{ needs.asset.outputs.versie }}
+        run: |
+          test -n "$TAG"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null
+          gh release upload "$TAG" "firda-template-css-$VERSIE.tar.gz" "firda-template-css-$VERSIE.tar.gz.sha256" \
+            --repo "$GITHUB_REPOSITORY" --clobber
