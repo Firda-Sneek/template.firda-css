@@ -1,0 +1,285 @@
+# Bouwt het release-asset firda-template-css-<versie>.tar.gz en hangt het aan de release.
+# Draait bij een gepubliceerde release en handmatig met een tag. Bij een pull request
+# en een push naar master wordt het asset alleen gebouwd en gecontroleerd.
+# Geen Python: dist/firda.min.css wordt gecontroleerd met een vastgezette lightningcss.
+name: Release-asset
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag van de release, gelijk aan de bovenste versie in CHANGELOG.md (bijvoorbeeld 0.2.0)"
+        required: true
+        type: string
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-asset-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+env:
+  LIGHTNINGCSS_VERSIE: "1.33.0"
+  LIGHTNINGCSS_SHA256: "17b565d76c88103460916be8b45cdfc87dbec611daaa180ad9f75c8a356c4b31"
+
+jobs:
+  asset:
+    name: Asset bouwen
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      versie: ${{ steps.versie.outputs.versie }}
+    steps:
+      - name: Tag bepalen
+        id: tag
+        env:
+          EVENT: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          case "$EVENT" in
+            release) tag="$RELEASE_TAG" ;;
+            workflow_dispatch) tag="$INPUT_TAG" ;;
+            *) tag="" ;;
+          esac
+          if [ "$EVENT" != "pull_request" ] && [ "$EVENT" != "push" ]; then
+            # Tags met en zonder v zijn toegestaan (bijvoorbeeld 0.2.0 of v0.2.0).
+            if [[ ! "$tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Ongeldige tag; verwacht bijvoorbeeld 0.2.0 of v0.2.0"
+              exit 1
+            fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Bij een pull request de head van de PR, niet de merge-commit: zo is het tijdstempel
+          # in het archief gelijk aan een lokale build op de head.
+          ref: ${{ steps.tag.outputs.tag || github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Versie uit CHANGELOG.md en tag controleren
+        id: versie
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          versie=$(sed -nE 's/^## ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CHANGELOG.md | head -n 1)
+          if [ -z "$versie" ]; then
+            echo "::error::Geen versie gevonden in CHANGELOG.md (verwacht een kop '## <versie>')"
+            exit 1
+          fi
+          echo "Versie in CHANGELOG.md: $versie"
+          # Een leidende v telt niet mee; de assetnaam gebruikt altijd de versie zonder v.
+          if [ -n "$TAG" ] && [ "${TAG#v}" != "$versie" ]; then
+            echo "::error::Tag '$TAG' is niet gelijk aan versie '$versie' in CHANGELOG.md"
+            exit 1
+          fi
+          echo "versie=$versie" >> "$GITHUB_OUTPUT"
+
+      - name: Fonts controleren (SHA-256)
+        working-directory: fonts
+        run: |
+          sha256sum -c SHA256SUMS
+          for f in *.woff2; do
+            if ! awk '{ print $2 }' SHA256SUMS | grep -qxF "$f"; then
+              echo "::error::$f staat niet in fonts/SHA256SUMS"
+              exit 1
+            fi
+          done
+
+      # README, demo en css/firda.css noemen Larken in tekst (als font die niet meegeleverd wordt).
+      # Daarom kijkt de inhoudscontrole alleen naar fontbestanden: de ruwe bytes en de fontnamen
+      # in het bestand (fc-scan), zodat ook een hernoemde Larken gevonden wordt.
+      - name: Larken is niet aanwezig
+        run: |
+          if find . -path ./.git -prune -o -iname '*larken*' -print | grep .; then
+            echo "::error::Bestand of map met Larken in de naam gevonden"
+            exit 1
+          fi
+          fout=0
+          while IFS= read -r -d '' f; do
+            if grep -aqi larken "$f"; then
+              echo "::error::Larken gevonden in de inhoud van $f"
+              fout=1
+            fi
+            if fc-scan --format '%{family} %{fullname} %{postscriptname}\n' "$f" | grep -qi larken; then
+              echo "::error::Larken gevonden in de fontnamen van $f"
+              fout=1
+            fi
+          done < <(find . -path ./.git -prune -o -type f \( -iname '*.woff2' -o -iname '*.woff' -o -iname '*.ttf' -o -iname '*.otf' -o -iname '*.eot' \) -print0)
+          exit "$fout"
+
+      - name: dist/firda.min.css controleren tegen css/
+        run: |
+          curl -fsSL -o lightningcss.tgz "https://registry.npmjs.org/lightningcss-cli-linux-x64-gnu/-/lightningcss-cli-linux-x64-gnu-$LIGHTNINGCSS_VERSIE.tgz"
+          echo "$LIGHTNINGCSS_SHA256  lightningcss.tgz" | sha256sum -c -
+          tar xzf lightningcss.tgz
+          { cat css/basis.css; printf '\n'; cat css/firda.css; } > bundle.css
+          package/lightningcss --minify bundle.css -o min.css
+          kop=$'@charset "UTF-8";\n/*! template.firda-css (MIT, Sven Imholz) | bevat Firda basis-CSS, afgeleid van Pico CSS v2.1.1 (MIT, (c) Pico, zie LICENSES/pico-MIT.txt) | fonts: Work Sans, Libertinus Serif (SIL OFL 1.1) */'
+          if ! { printf '%s\n' "$kop"; cat min.css; } | cmp - dist/firda.min.css; then
+            echo "::error::dist/firda.min.css is niet de kop plus de geminificeerde bundel van css/basis.css en css/firda.css; draai mise run build"
+            exit 1
+          fi
+          rm -rf lightningcss.tgz package bundle.css min.css
+
+      - name: Assetmap samenstellen
+        env:
+          VERSIE: ${{ steps.versie.outputs.versie }}
+        run: |
+          naam="firda-template-css-$VERSIE"
+          mkdir -p "uit/$naam"
+          cp -R css dist assets fonts "uit/$naam/"
+          cp LICENSE CHANGELOG.md "uit/$naam/"
+          cp -R LICENSES "uit/$naam/"
+          for f in css/basis.css css/firda.css dist/firda.min.css assets/firda-logo.svg \
+                   fonts/WorkSans-Regular.woff2 fonts/LibertinusSerif-Regular.woff2 \
+                   fonts/OFL-WorkSans.txt fonts/OFL-LibertinusSerif.txt LICENSE LICENSES/pico-MIT.txt; do
+            test -f "uit/$naam/$f" || { echo "::error::$f ontbreekt in het asset"; exit 1; }
+          done
+
+      # Elke font die de CSS via @font-face verwijst, moet in het asset staan:
+      # een site laadt de CSS alleen uit vendor/firda-css/ en heeft geen andere fontbron.
+      - name: Alle fonts uit @font-face staan in het asset
+        env:
+          VERSIE: ${{ steps.versie.outputs.versie }}
+        run: |
+          map="uit/firda-template-css-$VERSIE"
+          fout=0
+          aantal=0
+          for css in "$map"/css/*.css "$map"/dist/*.css; do
+            dir=$(dirname "$css")
+            while IFS= read -r blok; do
+              while IFS= read -r url; do
+                url=${url#url(}
+                url=${url%)}
+                url=${url#[\"\']}
+                url=${url%[\"\']}
+                case "$url" in data:*|http:*|https:*|"") continue ;; esac
+                aantal=$((aantal + 1))
+                if [ -f "$dir/$url" ]; then
+                  echo "aanwezig: ${css#"$map"/} -> $url"
+                else
+                  echo "::error::${css#"$map"/} verwijst naar $url, maar dat bestand ontbreekt in het asset"
+                  fout=1
+                fi
+              done < <(grep -oE 'url\([^)]*\)' <<< "$blok" || true)
+            done < <(grep -oiE '@font-face[[:space:]]*\{[^}]*\}' "$css" || true)
+          done
+          if [ "$aantal" -eq 0 ]; then
+            echo "::error::Geen @font-face-verwijzingen gevonden; controleer deze stap"
+            exit 1
+          fi
+          echo "$aantal verwijzingen gecontroleerd"
+          exit "$fout"
+
+      - name: Larken is niet aanwezig in de assetmap
+        env:
+          VERSIE: ${{ steps.versie.outputs.versie }}
+        run: |
+          map="uit/firda-template-css-$VERSIE"
+          if find "$map" -iname '*larken*' | grep .; then
+            echo "::error::Larken in het asset (naam)"
+            exit 1
+          fi
+          fout=0
+          while IFS= read -r -d '' f; do
+            if grep -aqi larken "$f"; then
+              echo "::error::Larken gevonden in de inhoud van $f"
+              fout=1
+            fi
+            if fc-scan --format '%{family} %{fullname} %{postscriptname}\n' "$f" | grep -qi larken; then
+              echo "::error::Larken gevonden in de fontnamen van $f"
+              fout=1
+            fi
+          done < <(find "$map" -type f \( -iname '*.woff2' -o -iname '*.woff' -o -iname '*.ttf' -o -iname '*.otf' -o -iname '*.eot' \) -print0)
+          exit "$fout"
+
+      # Reproduceerbaar: vaste volgorde, eigenaar 0, tijdstempel = commit-tijd (UTC), gzip zonder naam en tijd.
+      - name: Asset inpakken
+        env:
+          VERSIE: ${{ steps.versie.outputs.versie }}
+        run: |
+          naam="firda-template-css-$VERSIE"
+          epoch=$(git log -1 --format=%ct)
+          tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$epoch" \
+            -cf - -C uit "$naam" | gzip -n > "uit/$naam.tar.gz"
+          (cd uit && sha256sum "$naam.tar.gz" > "$naam.tar.gz.sha256")
+          tar tzvf "uit/$naam.tar.gz"
+          cat "uit/$naam.tar.gz.sha256"
+          cp "uit/$naam.tar.gz" /tmp/eerste.tar.gz
+          tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$epoch" \
+            -cf - -C uit "$naam" | gzip -n > /tmp/tweede.tar.gz
+          if ! cmp -s /tmp/eerste.tar.gz /tmp/tweede.tar.gz; then
+            echo "::error::Twee builds van het asset zijn niet byte-identiek"
+            exit 1
+          fi
+          echo "Twee builds zijn byte-identiek"
+          rm -f /tmp/eerste.tar.gz /tmp/tweede.tar.gz
+
+      - name: Asset bevat alleen de bovenste map
+        env:
+          VERSIE: ${{ steps.versie.outputs.versie }}
+        run: |
+          top="firda-template-css-$VERSIE"
+          fout=0
+          while IFS= read -r pad; do
+            if [ "$pad" != "$top/" ] && [[ "$pad" != "$top/"* ]]; then
+              echo "::error::Pad buiten $top/: $pad"
+              fout=1
+            fi
+          done < <(tar tzf "uit/$top.tar.gz")
+          (cd uit && sha256sum -c "$top.tar.gz.sha256")
+          exit "$fout"
+
+      # Altijd als run-artefact bewaren; de job 'upload' hangt het aan de release.
+      - name: Asset bewaren
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firda-template-css-${{ steps.versie.outputs.versie }}
+          path: |
+            uit/*.tar.gz
+            uit/*.sha256
+          if-no-files-found: error
+
+  # Alleen deze job heeft schrijfrechten, en alleen bij een release of workflow_dispatch.
+  upload:
+    name: Asset aan de release hangen
+    needs: asset
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Asset ophalen
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: firda-template-css-${{ needs.asset.outputs.versie }}
+          path: uit
+
+      - name: SHA-256 controleren
+        env:
+          VERSIE: ${{ needs.asset.outputs.versie }}
+        working-directory: uit
+        run: |
+          ls -la
+          sha256sum -c "firda-template-css-$VERSIE.tar.gz.sha256"
+
+      - name: Asset aan de release hangen
+        working-directory: uit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.asset.outputs.tag }}
+          VERSIE: ${{ needs.asset.outputs.versie }}
+        run: |
+          test -n "$TAG"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null
+          gh release upload "$TAG" "firda-template-css-$VERSIE.tar.gz" "firda-template-css-$VERSIE.tar.gz.sha256" \
+            --repo "$GITHUB_REPOSITORY"

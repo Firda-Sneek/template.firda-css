@@ -7,9 +7,47 @@ Auteur: Sven Imholz · Licentie: MIT (zie [Licenties](#licenties))
 
 ## Gebruik
 
-**Na clonen: `python scripts/fonts.py`.** De fontbestanden (`fonts/*.woff2`) staan niet in git. Het script downloadt Work Sans v2.010 en Libertinus Serif v7.051 van de officiële GitHub-bronnen (vaste versie, SHA-256 gecontroleerd) en maakt de Latin-subsets in `fonts/`. Werkt op Windows, macOS en Linux (geen sh of curl nodig). Python en uv worden via mise geïnstalleerd (`mise install`); `mise run fonts` draait het script met `uv run --script`, dat fonttools en brotli zelf ophaalt (zonder mise: Python 3 met `python -m pip install fonttools brotli`). Het script is idempotent; `python scripts/fonts.py --force` maakt alles opnieuw.
+De WOFF2-fonts (Work Sans en Libertinus Serif, SIL OFL) staan in `fonts/` in git. Een clone bevat ze dus direct; `scripts/fonts.py` is alleen nodig om ze opnieuw te maken (zie [`fonts/README.md`](fonts/README.md)).
 
-Kopieer daarna de mappen `css/`, `fonts/`, `assets/` en eventueel `dist/` naar je site. Geen CDN en geen `vendor/` nodig: alle CSS staat in deze repo.
+### Voor een site: release via mise
+
+Een site gebruikt altijd een releaseversie van deze template (Sven, 15 december 2026: "De release versie moet altijd gebruikt worden."). mise haalt het release-asset op met de `github:`-backend, en een mise postinstall-hook kopieert het naar `vendor/` (niet in git). Zie de werkwijze in [Firda-Sneek/.github](https://github.com/Firda-Sneek/.github/blob/1-werkwijze-prive-afhankelijkheden/docs/werkwijze-prive-afhankelijkheden.md) (intern, privé).
+
+Elke release vanaf 0.2.0 heeft het asset `firda-template-css-<versie>.tar.gz` met `css/`, `dist/firda.min.css`, `assets/` (logo), `fonts/` (WOFF2 en OFL-licenties) en de licenties, plus `firda-template-css-<versie>.tar.gz.sha256`.
+
+Eenmalig per pc: `gh auth login` met een account dat de privé-repo's van Firda-Sneek mag lezen, en `mise token github` controleren.
+
+`mise.toml` van de site:
+
+```toml
+[tools]
+"github:fornwall/rust-script" = "0.36.0"
+"github:Firda-Sneek/template.firda-css" = { version = "0.2.0", asset_pattern = "firda-template-css-*.tar.gz" }
+
+[hooks]
+postinstall = "rust-script scripts/vendor-releases.rs"
+```
+
+Zet de versie volledig neer, zoals `0.2.0`. Niet `latest`, geen prefix en geen bereik. Het referentiescript voor de hook staat in de werkwijze; het kopieert deze template naar `vendor/firda-css/`. Zet `/vendor/` in `.gitignore`.
+
+Daarna `mise install`. De bestanden staan dan in `vendor/firda-css/`:
+
+```html
+<link rel="stylesheet" href="vendor/firda-css/dist/firda.min.css">
+<img src="vendor/firda-css/assets/firda-logo.svg" alt="Firda, naar de startpagina">
+```
+
+De fonts worden geladen via `../fonts/` in de CSS, dus `vendor/firda-css/fonts/` moet naast `css/` en `dist/` blijven staan. Een versie bijwerken: pas de versie in `mise.toml` aan en draai `mise install`.
+
+Deze werkwijze werkt pas als er een release met dit asset is. Release 0.1.0 heeft geen asset.
+
+### Een release voorbereiden
+
+Sven maakt de tag en de release. Vóór elke release moet de versie omhoog: zet de nieuwe versie als bovenste versiekop in `CHANGELOG.md` en werk `dist/firda.min.css` bij als `css/` is gewijzigd. De tag is gelijk aan die versie, met of zonder `v`, bijvoorbeeld `0.2.0` of `v0.2.0`. De assetnaam heeft nooit een `v`. Na het publiceren van de release bouwt de workflow het asset en hangt het aan de release. Is dat niet gebeurd, start de workflow dan handmatig met de tag. Heeft de release het asset al, dan stopt de upload met een fout en wordt het bestaande asset niet overschreven. Verwijder het bestaande asset dan eerst zelf, en start de workflow opnieuw.
+
+### In deze repo
+
+Voor werk aan de template zelf: clone de repo. De mappen `css/`, `fonts/`, `assets/` en eventueel `dist/` staan hieronder relatief aan de repo; gebruik je de release via mise, lees dan `vendor/firda-css/` in plaats daarvan.
 
 **Variant 1: twee link-tags** (basis-CSS en Firda-laag apart; handig als je de Firda-laag wilt aanpassen)
 
@@ -186,12 +224,14 @@ css/basis.css                       Firda basis-CSS, afgeleid van Pico CSS v2.1.
 css/firda.css                       Firda-laag (custom properties + semantische regels)
 dist/firda.min.css                  basis.css + firda.css gebundeld (mise run build)
 LICENSES/pico-MIT.txt               Originele MIT-licentie van Pico CSS
-fonts/                              Licenties en README; WOFF2 maken met scripts/fonts.py
+fonts/                              WOFF2-fonts (in git), SHA256SUMS, OFL-licenties en README
 assets/firda-logo.svg               Firda-logo (groen, RGB)
 demo/index.html                     Demo in puur semantische HTML
 scripts/build.py                    Bundelen (lightningcss of samenvoegen)
 mise.toml                           mise: Python en uv, tasks build, fonts, contrast
-scripts/fonts.py                    Fonts downloaden en subsetten (na clonen)
+scripts/fonts.py                    Fonts opnieuw downloaden en subsetten
+CHANGELOG.md                        Versies; de bovenste versie is de versie van de release
+.github/workflows/release-asset.yml Release-asset bouwen en aan de release hangen
 scripts/contrast.py                 Contrasttabel
 scripts/screenshots.mjs             Screenshots (Playwright + Chrome/Chromium)
 screenshots/                        Niet in git; lokaal maken, zie hieronder
@@ -199,7 +239,7 @@ screenshots/                        Niet in git; lokaal maken, zie hieronder
 
 ## Screenshots
 
-Screenshots staan niet in git. Maak ze lokaal (na `python scripts/fonts.py`) met Playwright en Chrome/Chromium:
+Screenshots staan niet in git. Maak ze lokaal met Playwright en Chrome/Chromium:
 
 ```sh
 npm install playwright-core            # of: playwright
