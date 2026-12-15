@@ -1,6 +1,6 @@
 # Changelog
 
-Versies van template.firda-css. Tag elke versie als `<versie>` (zonder `v`), gelijk aan de bovenste versie in dit bestand. De release-workflow controleert dat.
+Versies van template.firda-css. Tag elke versie als `<versie>` of `v<versie>`, gelijk aan de bovenste versie in dit bestand. De release-workflow controleert dat.
 
 ## 0.2.0 (nog niet uitgebracht)
 

@@ -49,8 +49,9 @@ jobs:
             *) tag="" ;;
           esac
           if [ "$EVENT" != "pull_request" ] && [ "$EVENT" != "push" ]; then
-            if [[ ! "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::Ongeldige tag; verwacht een versie zonder v, bijvoorbeeld 0.2.0"
+            # Tags met en zonder v zijn toegestaan (bijvoorbeeld 0.2.0 of v0.2.0).
+            if [[ ! "$tag" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Ongeldige tag; verwacht bijvoorbeeld 0.2.0 of v0.2.0"
               exit 1
             fi
           fi
@@ -72,8 +73,9 @@ jobs:
             exit 1
           fi
           echo "Versie in CHANGELOG.md: $versie"
-          if [ -n "$TAG" ] && [ "$TAG" != "$versie" ]; then
-            echo "::error::Tag '$TAG' is niet gelijk aan versie '$versie' in CHANGELOG.md; gebruik de tag zonder v"
+          # Een leidende v telt niet mee; de assetnaam gebruikt altijd de versie zonder v.
+          if [ -n "$TAG" ] && [ "${TAG#v}" != "$versie" ]; then
+            echo "::error::Tag '$TAG' is niet gelijk aan versie '$versie' in CHANGELOG.md"
             exit 1
           fi
           echo "versie=$versie" >> "$GITHUB_OUTPUT"
