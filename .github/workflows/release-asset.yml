@@ -1,0 +1,142 @@
+# Bouwt het release-asset firda-template-css-<versie>.tar.gz en hangt het aan de release.
+# Draait bij een gepubliceerde release en handmatig met een tag. Bij een pull request
+# en een push naar master wordt het asset alleen gebouwd en gecontroleerd.
+# Geen Python: dist/firda.min.css wordt gecontroleerd met een vastgezette lightningcss.
+name: Release-asset
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag van de release, gelijk aan de bovenste versie in CHANGELOG.md (bijvoorbeeld 0.2.0)"
+        required: true
+        type: string
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+env:
+  LIGHTNINGCSS_VERSIE: "1.33.0"
+  LIGHTNINGCSS_SHA256: "17b565d76c88103460916be8b45cdfc87dbec611daaa180ad9f75c8a356c4b31"
+
+jobs:
+  asset:
+    name: Asset bouwen
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # gh release upload; alleen gebruikt bij release en workflow_dispatch
+    steps:
+      - name: Tag bepalen
+        id: tag
+        env:
+          EVENT: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          case "$EVENT" in
+            release) tag="$RELEASE_TAG" ;;
+            workflow_dispatch) tag="$INPUT_TAG" ;;
+            *) tag="" ;;
+          esac
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "uploaden=$([ -n "$tag" ] && echo ja || echo nee)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.tag.outputs.tag || github.sha }}
+          persist-credentials: false
+
+      - name: Versie uit CHANGELOG.md en tag controleren
+        id: versie
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          versie=$(sed -nE 's/^## ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CHANGELOG.md | head -n 1)
+          if [ -z "$versie" ]; then
+            echo "::error::Geen versie gevonden in CHANGELOG.md (verwacht een kop '## <versie>')"
+            exit 1
+          fi
+          echo "Versie in CHANGELOG.md: $versie"
+          if [ -n "$TAG" ] && [ "$TAG" != "$versie" ]; then
+            echo "::error::Tag '$TAG' is niet gelijk aan versie '$versie' in CHANGELOG.md"
+            exit 1
+          fi
+          echo "versie=$versie" >> "$GITHUB_OUTPUT"
+
+      - name: Fonts controleren (SHA-256)
+        working-directory: fonts
+        run: sha256sum -c SHA256SUMS
+
+      - name: Larken is niet aanwezig
+        run: |
+          if git ls-files | grep -i larken | grep -iE '\.(ttf|otf|woff2?|eot)$'; then
+            echo "::error::Larken-bestanden horen niet in git"
+            exit 1
+          fi
+          if find . -path ./.git -prune -o -iname '*larken*' -print | grep .; then
+            echo "::error::Bestand met Larken in de naam gevonden"
+            exit 1
+          fi
+
+      - name: dist/firda.min.css controleren tegen css/
+        run: |
+          curl -fsSL -o lightningcss.tgz "https://registry.npmjs.org/lightningcss-cli-linux-x64-gnu/-/lightningcss-cli-linux-x64-gnu-$LIGHTNINGCSS_VERSIE.tgz"
+          echo "$LIGHTNINGCSS_SHA256  lightningcss.tgz" | sha256sum -c -
+          tar xzf lightningcss.tgz
+          { cat css/basis.css; printf '\n'; cat css/firda.css; } > bundle.css
+          package/lightningcss --minify bundle.css -o min.css
+          if ! tail -n +3 dist/firda.min.css | cmp - min.css; then
+            echo "::error::dist/firda.min.css is niet de geminificeerde bundel van css/basis.css en css/firda.css; draai mise run build"
+            exit 1
+          fi
+          rm -rf lightningcss.tgz package bundle.css min.css
+
+      - name: Asset bouwen
+        env:
+          VERSIE: ${{ steps.versie.outputs.versie }}
+        run: |
+          naam="firda-template-css-$VERSIE"
+          mkdir -p "uit/$naam"
+          cp -R css dist assets fonts "uit/$naam/"
+          cp LICENSE CHANGELOG.md "uit/$naam/"
+          cp -R LICENSES "uit/$naam/"
+          if find "uit/$naam" -iname '*larken*' | grep .; then
+            echo "::error::Larken in het asset"
+            exit 1
+          fi
+          for f in css/basis.css css/firda.css dist/firda.min.css assets/firda-logo.svg \
+                   fonts/WorkSans-Regular.woff2 fonts/LibertinusSerif-Regular.woff2 \
+                   fonts/OFL-WorkSans.txt fonts/OFL-LibertinusSerif.txt LICENSE LICENSES/pico-MIT.txt; do
+            test -f "uit/$naam/$f" || { echo "::error::$f ontbreekt in het asset"; exit 1; }
+          done
+          tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='UTC 2026-01-01' \
+            -czf "uit/$naam.tar.gz" -C uit "$naam"
+          (cd uit && sha256sum "$naam.tar.gz" > "$naam.tar.gz.sha256")
+          tar tzvf "uit/$naam.tar.gz"
+          cat "uit/$naam.tar.gz.sha256"
+
+      - name: Asset aan de release hangen
+        if: steps.tag.outputs.uploaden == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          VERSIE: ${{ steps.versie.outputs.versie }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null
+          gh release upload "$TAG" "uit/firda-template-css-$VERSIE.tar.gz" "uit/firda-template-css-$VERSIE.tar.gz.sha256" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Asset bewaren (alleen controle)
+        if: steps.tag.outputs.uploaden != 'ja'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firda-template-css-${{ steps.versie.outputs.versie }}
+          path: |
+            uit/*.tar.gz
+            uit/*.sha256
+          if-no-files-found: error
