@@ -43,7 +43,7 @@ Deze werkwijze werkt pas als er een release met dit asset is. Release 0.1.0 heef
 
 ### Een release voorbereiden
 
-Sven maakt de tag en de release. Vóór elke release moet de versie omhoog: zet de nieuwe versie als bovenste versiekop in `CHANGELOG.md` en werk `dist/firda.min.css` bij als `css/` is gewijzigd. De tag is gelijk aan die versie, met of zonder `v`, bijvoorbeeld `0.2.0` of `v0.2.0`. De assetnaam heeft nooit een `v`. Na het publiceren van de release bouwt de workflow het asset en hangt het aan de release. Is dat niet gebeurd, start de workflow dan handmatig met de tag.
+Sven maakt de tag en de release. Vóór elke release moet de versie omhoog: zet de nieuwe versie als bovenste versiekop in `CHANGELOG.md` en werk `dist/firda.min.css` bij als `css/` is gewijzigd. De tag is gelijk aan die versie, met of zonder `v`, bijvoorbeeld `0.2.0` of `v0.2.0`. De assetnaam heeft nooit een `v`. Na het publiceren van de release bouwt de workflow het asset en hangt het aan de release. Is dat niet gebeurd, start de workflow dan handmatig met de tag. Heeft de release het asset al, dan stopt de upload met een fout en wordt het bestaande asset niet overschreven. Verwijder het bestaande asset dan eerst zelf, en start de workflow opnieuw.
 
 ### In deze repo
 

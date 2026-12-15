@@ -59,7 +59,10 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ steps.tag.outputs.tag || github.sha }}
+          # Bij een pull request de head van de PR, niet de merge-commit: zo is het tijdstempel
+          # in het archief gelijk aan een lokale build op de head.
+          ref: ${{ steps.tag.outputs.tag || github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Versie uit CHANGELOG.md en tag controleren
@@ -279,4 +282,4 @@ jobs:
           test -n "$TAG"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null
           gh release upload "$TAG" "firda-template-css-$VERSIE.tar.gz" "firda-template-css-$VERSIE.tar.gz.sha256" \
-            --repo "$GITHUB_REPOSITORY" --clobber
+            --repo "$GITHUB_REPOSITORY"
