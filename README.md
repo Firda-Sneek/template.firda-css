@@ -13,7 +13,7 @@ De WOFF2-fonts (Work Sans en Libertinus Serif, SIL OFL) staan in `fonts/` in git
 
 Een site gebruikt altijd een releaseversie van deze template (Sven, 15 december 2026: "De release versie moet altijd gebruikt worden."). mise haalt het release-asset op met de `github:`-backend, en een mise postinstall-hook kopieert het naar `vendor/` (niet in git). Zie de werkwijze in [Firda-Sneek/.github](https://github.com/Firda-Sneek/.github/blob/1-werkwijze-prive-afhankelijkheden/docs/werkwijze-prive-afhankelijkheden.md) (intern, privé).
 
-Elke release heeft het asset `firda-template-css-<versie>.tar.gz` met `css/`, `dist/firda.min.css`, `assets/` (logo), `fonts/` (WOFF2 en OFL-licenties) en de licenties, plus `firda-template-css-<versie>.tar.gz.sha256`.
+Elke release vanaf 0.2.0 heeft het asset `firda-template-css-<versie>.tar.gz` met `css/`, `dist/firda.min.css`, `assets/` (logo), `fonts/` (WOFF2 en OFL-licenties) en de licenties, plus `firda-template-css-<versie>.tar.gz.sha256`.
 
 Eenmalig per pc: `gh auth login` met een account dat de privé-repo's van Firda-Sneek mag lezen, en `mise token github` controleren.
 
@@ -40,6 +40,10 @@ Daarna `mise install`. De bestanden staan dan in `vendor/firda-css/`:
 De fonts worden geladen via `../fonts/` in de CSS, dus `vendor/firda-css/fonts/` moet naast `css/` en `dist/` blijven staan. Een versie bijwerken: pas de versie in `mise.toml` aan en draai `mise install`.
 
 Deze werkwijze werkt pas als er een release met dit asset is. Release 0.1.0 heeft geen asset.
+
+### Een release voorbereiden
+
+Sven maakt de tag en de release. Vóór elke release moet de versie omhoog: zet de nieuwe versie als bovenste versiekop in `CHANGELOG.md` en werk `dist/firda.min.css` bij als `css/` is gewijzigd. De tag is gelijk aan die versie, zonder `v`, bijvoorbeeld `0.2.0`. Na het publiceren van de release bouwt de workflow het asset en hangt het aan de release. Is dat niet gebeurd, start de workflow dan handmatig met de tag.
 
 ### In deze repo
 
