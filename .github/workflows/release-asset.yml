@@ -114,6 +114,41 @@ jobs:
                    fonts/OFL-WorkSans.txt fonts/OFL-LibertinusSerif.txt LICENSE LICENSES/pico-MIT.txt; do
             test -f "uit/$naam/$f" || { echo "::error::$f ontbreekt in het asset"; exit 1; }
           done
+      # Elke font die de CSS via @font-face verwijst, moet in het asset staan:
+      # een site laadt de CSS alleen uit vendor/firda-css/ en heeft geen andere fontbron.
+      - name: Alle fonts uit @font-face staan in het asset
+        env:
+          VERSIE: ${{ steps.versie.outputs.versie }}
+        run: |
+          map="uit/firda-template-css-$VERSIE"
+          fout=0
+          aantal=0
+          for css in "$map"/css/*.css "$map"/dist/*.css; do
+            dir=$(dirname "$css")
+            while IFS= read -r blok; do
+              while IFS= read -r url; do
+                url=${url#url(}
+                url=${url%)}
+                url=${url#[\"\']}
+                url=${url%[\"\']}
+                case "$url" in data:*|http:*|https:*|"") continue ;; esac
+                aantal=$((aantal + 1))
+                if [ -f "$dir/$url" ]; then
+                  echo "aanwezig: ${css#"$map"/} -> $url"
+                else
+                  echo "::error::${css#"$map"/} verwijst naar $url, maar dat bestand ontbreekt in het asset"
+                  fout=1
+                fi
+              done < <(grep -oE 'url\([^)]*\)' <<< "$blok" || true)
+            done < <(grep -oiE '@font-face[[:space:]]*\{[^}]*\}' "$css" || true)
+          done
+          if [ "$aantal" -eq 0 ]; then
+            echo "::error::Geen @font-face-verwijzingen gevonden; controleer deze stap"
+            exit 1
+          fi
+          echo "$aantal verwijzingen gecontroleerd"
+          exit "$fout"
+
           tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='UTC 2026-01-01' \
             -czf "uit/$naam.tar.gz" -C uit "$naam"
           (cd uit && sha256sum "$naam.tar.gz" > "$naam.tar.gz.sha256")
